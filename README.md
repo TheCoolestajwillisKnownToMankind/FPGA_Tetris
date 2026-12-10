@@ -1,39 +1,44 @@
 # FPGA_Tetris
 
-TETRIS -- QUARTUS PROJECT FILES (GAME VERSION)
+A playable Tetris written in Verilog for the Terasic DE1-SoC board, shown on a VGA monitor. There is no processor and no software: the game rules, the board memory, the button handling and the video drawing are all hardware.
+ 
+**Team:** A.J. Willis and Gavin Jelen-Kelly (ECE 287, Miami University)
 
-Top level entity: vga_driver_to_frame_buf   (device: DE1-SoC, Cyclone V 5CSEMA5F31C6)
+## What it does
+ 
+- 10 x 20 visible board (22 rows, the top two are hidden spawn rows)
+- All seven pieces, dealt with a 7-bag so every piece appears once before any repeats
+- Move left and right, rotate clockwise or counter-clockwise, hold a button to fall fast
+- Pieces stop at the walls, the floor and other blocks, then lock in place
+- Full rows clear (one to four at a time) and the rows above drop down
+- Lines cleared are shown on the two seven-segment displays
+- Game over when the stack reaches the top. Flip the start switch down and up to play again
+- 640 x 480 VGA picture at about 60 frames per second, with a background picture on the sides
+ 
+Not included: hold piece, T-spin detection, wall kicks, levels that speed up, point scoring (the score counts lines).
+ 
+## Controls
+ 
+| Input | Action |
+|---|---|
+| SW[0] | Start (up = play, down = back to the title screen) |
+| SW[1] | Reset (flip up, then back down) |
+| SW[2] | Rotate direction (down = clockwise, up = counter-clockwise) |
+| KEY[1] | Move right |
+| KEY[2] | Move left |
+| KEY[3] | Rotate |
+| KEY[0] | Fast fall (hold) |
+| HEX1, HEX0 | Lines cleared |
+| LEDR[0] | On while playing |
+| LEDR[9] | On when the game is over |
 
-Files to ADD to the Quartus project (replace/remove the old copies of board_memory.v
-and vga_driver_to_frame_buf.v first)
-  vga_driver_to_frame_buf.v   top level (game version, same name and ports as before)
-  tetris_game.v               NEW  game state machine
-  seg7.v                      NEW  7-segment digit decoder
-  board_memory.v              UPDATED  (one new input: clear_all)
-  piece_rom.v  cell_blocked.v  input_cond.v  debounce.v     (your earlier files, now used)
-  board_renderer.v  vga_frame_driver.v  vga_driver.v        (unchanged)
-  vga_frame.qip + vga_frame.v  image.mif                    (professor's RAM, unchanged)
-
-old/ holds the previous render-test top level and the original board_memory.v. Do not add old/ or sim/.
-
-NOTES: the falling piece is hidden while rows are being cleared; rotate direction is chosen by SW[2].
-       No ? : operators are used in the game files, only if/else.
-PIECES: 7-bag randomizer (every type is dealt once before any type repeats; fresh bag each new game)
-
-CONTROLS
-  KEY[0] reset    KEY[1] left    KEY[2] right    KEY[3] rotate
-  SW[0] start (flip up to play, flip down for the title screen / new game)
-  SW[1] fast fall (every 2 frames instead of every 30)
-  SW[2] rotate direction (down = clockwise, up = counter-clockwise)
-  HEX1 HEX0 = lines cleared    LEDR[0] = playing    LEDR[9] = game over
-
-TESTS WITHOUT THE BOARD (run from this folder in a Command Prompt, Icarus Verilog)
- 1) Game logic only, prints the board as text, about 1 second:
-    iverilog -g2005 -o game.vvp sim/tb_game.v tetris_game.v board_memory.v piece_rom.v cell_blocked.v
-    vvp game.vvp
- 2) Whole game on a fake monitor, saves a screenshot, a few minutes:
-    iverilog -g2005 -o full.vvp sim/tb_vga_game.v sim/vga_frame_sim.v vga_driver_to_frame_buf.v tetris_game.v board_memory.v piece_rom.v cell_blocked.v input_cond.v debounce.v seg7.v board_renderer.v vga_frame_driver.v vga_driver.v
-    vvp full.vvp
-    python sim/ppm2png.py        (then open vga_frame.png)
- Older tests still work: sim/tb_board_renderer.v (renderer alone), sim/tb_vga_full.v (needs the
- OLD test top from old/, so skip it now).
+## How to run it
+ 
+You need a DE1-SoC board, a VGA monitor and cable, and Quartus Prime Lite.
+ 
+1. Create a Quartus project for the device **5CSEMA5F31C6**. 
+2. Add all of the `.v` files in this folder, `vga_frame.qip` and `image.mif`.
+3. Set **`vga_driver_to_frame_buf`** as the top level entity.
+4. Import the DE1-SoC pin assignments.
+5. Compile, then use Tools, Programmer to load the program onto the board.
+6. Flip SW[0] up to start.
